@@ -7,7 +7,9 @@ SocietyLens is an open-source, stateful agent swarm that audits a Maharashtra co
 **Live demo:** https://swapnilchaudhari007.github.io/societylens/?demo
 **Built on:** the blackboard model of [Stateful Swarms](https://github.com/dl1683/irys-stateful-swarms). The state file is field-for-field compatible with `@iqidis/blackboard-mcp`.
 
-![SocietyLens findings view](docs/screenshot-findings.png)
+![SocietyLens](docs/screenshot-hero.png)
+
+![Findings with cited evidence](docs/screenshot-findings.png)
 
 ---
 
@@ -36,7 +38,7 @@ For about a year, every society runs on two rulebooks that disagree. Generic "wh
 ## Quick start
 
 ```bash
-git clone https://github.com/Swapnilchaudhari007/societylens
+git clone https://github.com/swapnilchaudhari007/societylens
 cd societylens
 npm test                       # 11 tests, zero dependencies
 python3 -m http.server 5173    # or: npm start → open http://localhost:5173/?demo
