@@ -5,7 +5,7 @@
 SocietyLens is an open-source, stateful agent swarm that audits a Maharashtra co-operative housing society's own documents (registered bye-laws, AGM/SGM minutes, maintenance bills) against the **Maharashtra Co-operative Societies (Amendment) Rules, 2026 (Chapter XI-B)**. It cites every fact to the clause it came from, flags statutory breaches, surfaces contradictions *between* documents, works out the overcharge in rupees and drafts the resolution for the next general body meeting.
 
 **Live demo:** https://swapnilchaudhari007.github.io/societylens/?demo
-**Demo video (1:48):** [media/SocietyLens-demo.mp4](media/SocietyLens-demo.mp4) · **Research deck:** [The Bye-law Lag (PDF)](media/The-Bye-law-Lag-IRYS-Challenge-01.pdf)
+**Demo video (2:02):** [media/SocietyLens-demo.mp4](media/SocietyLens-demo.mp4) · **Research deck:** [The Bye-law Lag (PDF)](media/The-Bye-law-Lag-IRYS-Challenge-01.pdf)
 **Built on:** the blackboard model of [Stateful Swarms](https://github.com/dl1683/irys-stateful-swarms). The state file is field-for-field compatible with `@iqidis/blackboard-mcp`.
 
 ![SocietyLens](docs/screenshot-hero.png)
