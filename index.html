@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SocietyLens — audit your housing society against the 2026 rules</title>
+  <meta name="description" content="Upload your housing society's bye-laws, AGM minutes and maintenance bills. A stateful agent swarm reads every clause, cites the evidence, flags breaches of the Maharashtra CHS Rules 2026, finds contradictions and drafts the GBM resolution." />
+  <meta property="og:title" content="SocietyLens — every clause, cited" />
+  <meta property="og:description" content="1.27 lakh Maharashtra housing societies still run on 2014 bye-laws. The 2026 Rules changed the numbers. SocietyLens finds the gap in your society's documents." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23131a2e'/%3E%3Ccircle cx='14' cy='14' r='7' fill='none' stroke='%23f5a524' stroke-width='3'/%3E%3Cpath d='M19 19l6 6' stroke='%23f5a524' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="SocietyLens home">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#131a2e"/><circle cx="14" cy="14" r="7" fill="none" stroke="#f5a524" stroke-width="3"/><path d="M19 19l6 6" stroke="#f5a524" stroke-width="3" stroke-linecap="round"/></svg>
+      <span>Society<b>Lens</b></span>
+    </a>
+    <span class="rulebook-chip" id="rulebookChip" title="Rulebook the swarm checks against">MCS Rules 2026 · Ch. XI-B</span>
+    <nav class="top-actions">
+      <button class="btn ghost" id="btnSettings" title="Optional: connect an LLM for Q&amp;A">⚙ Model</button>
+      <div class="menu">
+        <button class="btn ghost" id="btnExport" disabled>⇩ Export</button>
+        <div class="menu-list" id="exportMenu" hidden>
+          <button data-export="state">Blackboard state.json <small>blackboard-mcp</small></button>
+          <button data-export="audit">Audit memo <small>.md</small></button>
+          <button data-export="resolution">Draft GBM resolution <small>.txt</small></button>
+        </div>
+      </div>
+      <a class="btn ghost" href="https://github.com/Swapnilchaudhari007/societylens" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </header>
+
+  <section class="hero" id="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">For managing committees, members &amp; auditors in Maharashtra</p>
+      <h1>Your society's rulebook changed on <em>18&nbsp;June&nbsp;2026</em>.<br/>Your bye-laws probably didn't.</h1>
+      <p class="lede">Drop in your bye-laws, AGM minutes and maintenance bills. A swarm of reader, analyst and cross-checker agents builds a shared blackboard: every fact cited to the clause, every breach of the new CHS Rules flagged, every contradiction between documents surfaced — and a draft resolution for your next general body meeting.</p>
+      <div class="hero-cta">
+        <button class="btn primary big" id="btnSample">▶ Audit a sample society</button>
+        <label class="btn big outline" for="fileInput">⇪ Upload your documents</label>
+      </div>
+      <p class="fine">Runs entirely in your browser. Nothing is uploaded anywhere. Not legal advice.</p>
+    </div>
+    <div class="hero-stats" aria-label="Context">
+      <div><b>1.27 lakh</b><span>registered housing societies in Maharashtra</span></div>
+      <div><b>21% → 12%</b><span>max interest on dues: 2014 model bye-law vs Rule 106C-12</span></div>
+      <div><b>2014</b><span>last time the model bye-laws were revised; 2026 draft not yet notified</span></div>
+    </div>
+  </section>
+
+  <main class="workspace" id="workspace">
+    <!-- Documents -->
+    <aside class="panel docs-panel">
+      <div class="panel-head">
+        <h2>Documents</h2>
+        <label class="btn small" for="fileInput">+ Add</label>
+        <input type="file" id="fileInput" accept=".pdf,.txt,.md,text/plain,application/pdf" multiple hidden />
+      </div>
+      <div class="dropzone" id="dropzone">
+        <p><b>Drop PDF or text files</b><br/>bye-laws · AGM/SGM minutes · bills · notices</p>
+      </div>
+      <ul class="doc-list" id="docList"></ul>
+      <details class="paste">
+        <summary>Paste text instead</summary>
+        <input id="pasteName" placeholder="Name, e.g. bye-laws.txt" />
+        <textarea id="pasteText" rows="6" placeholder="Paste a clause, minutes or a bill…"></textarea>
+        <button class="btn small" id="btnPaste">Add pasted text</button>
+      </details>
+      <div class="society-name">
+        <label for="societyName">Society name (for the memo)</label>
+        <input id="societyName" placeholder="e.g. Daffodil B Wing CHS" />
+      </div>
+      <button class="btn primary block" id="btnRun" disabled>Run the swarm</button>
+      <button class="btn ghost block small" id="btnClear">Clear all</button>
+    </aside>
+
+    <!-- Board -->
+    <section class="panel board-panel">
+      <div class="kpis" id="kpis">
+        <div class="kpi score">
+          <svg viewBox="0 0 120 120" class="ring"><circle cx="60" cy="60" r="50" class="ring-bg"/><circle cx="60" cy="60" r="50" class="ring-fg" id="ringFg"/></svg>
+          <div><div class="kpi-num" id="kpiScore">—</div><div class="kpi-lbl">statutory compliance</div></div>
+        </div>
+        <div class="kpi"><div class="kpi-num danger" id="kpiBreaches">—</div><div class="kpi-lbl">rule breaches</div></div>
+        <div class="kpi"><div class="kpi-num warn" id="kpiConflicts">—</div><div class="kpi-lbl">contradictions</div></div>
+        <div class="kpi"><div class="kpi-num money" id="kpiMoney">—</div><div class="kpi-lbl">overcharge on one bill</div></div>
+        <div class="kpi"><div class="kpi-num" id="kpiEntries">—</div><div class="kpi-lbl">cited entries</div></div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button role="tab" class="tab active" data-tab="findings">Findings</button>
+        <button role="tab" class="tab" data-tab="graph">Blackboard graph</button>
+        <button role="tab" class="tab" data-tab="signals">Signals</button>
+        <button role="tab" class="tab" data-tab="resolution">GBM resolution</button>
+        <button role="tab" class="tab" data-tab="memo">Audit memo</button>
+      </div>
+
+      <div class="tab-body" id="tab-findings">
+        <div class="empty" id="emptyState">
+          <h3>No audit yet</h3>
+          <p>Load the sample society or add your own documents, then run the swarm.</p>
+        </div>
+        <div id="findings"></div>
+      </div>
+      <div class="tab-body" id="tab-graph" hidden>
+        <div class="graph-toolbar">
+          <label>Iteration <input type="range" id="iterSlider" min="1" max="5" value="5" /> <b id="iterLabel">5 · converged</b></label>
+          <span class="legend">
+            <i class="lg observation"></i>observation <i class="lg analysis"></i>analysis <i class="lg calculation"></i>calculation <i class="lg strategy"></i>strategy <i class="lg gap"></i>gap <i class="lg edge-c"></i>contradicts
+          </span>
+        </div>
+        <svg id="graph" role="img" aria-label="Blackboard graph of entries and relationships"></svg>
+      </div>
+      <div class="tab-body" id="tab-signals" hidden><div id="signals"></div></div>
+      <div class="tab-body" id="tab-resolution" hidden>
+        <div class="doc-actions"><button class="btn small" data-copy="resolutionText">Copy</button></div>
+        <pre class="paper" id="resolutionText"></pre>
+      </div>
+      <div class="tab-body" id="tab-memo" hidden>
+        <div class="doc-actions"><button class="btn small" data-copy="memoText">Copy markdown</button></div>
+        <pre class="paper" id="memoText"></pre>
+      </div>
+    </section>
+
+    <!-- Swarm + tools -->
+    <aside class="panel side-panel">
+      <div class="panel-head"><h2>Swarm</h2><span class="iter-pill" id="iterPill">idle</span></div>
+      <ol class="swarm-log" id="swarmLog">
+        <li class="muted">Planner → Readers → Analysts → Cross-checker → Convergence</li>
+      </ol>
+
+      <div class="panel-head"><h2>Ask the board</h2><span class="muted small" id="askMode">offline · cites entries</span></div>
+      <form class="ask" id="askForm">
+        <input id="askInput" placeholder="e.g. Can the society charge me 21% interest?" autocomplete="off" />
+        <button class="btn small primary" type="submit">Ask</button>
+      </form>
+      <div class="ask-suggest" id="askSuggest">
+        <button>What interest can we legally charge?</button>
+        <button>Which documents contradict each other?</button>
+        <button>What must go on the next GBM agenda?</button>
+      </div>
+      <div class="answer" id="answer"></div>
+
+      <div class="panel-head"><h2>Interest check</h2></div>
+      <form class="calc" id="calcForm">
+        <label>Dues ₹<input type="number" id="cPrincipal" value="48000" min="0" /></label>
+        <label>Rate %<input type="number" id="cRate" value="21" min="0" step="0.5" /></label>
+        <label>Months<input type="number" id="cMonths" value="6" min="0" /></label>
+      </form>
+      <p class="calc-out" id="calcOut"></p>
+    </aside>
+  </main>
+
+  <!-- Evidence drawer -->
+  <aside class="drawer" id="drawer" hidden aria-label="Evidence">
+    <div class="drawer-head">
+      <div><p class="eyebrow" id="drawerType"></p><h3 id="drawerTitle"></h3></div>
+      <button class="btn ghost" id="drawerClose" aria-label="Close">✕</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- Model settings -->
+  <dialog id="settings">
+    <form method="dialog" class="settings">
+      <h3>Optional: connect a model for “Ask the board”</h3>
+      <p class="muted small">The audit itself never needs a model — it is deterministic and offline. A model only rephrases answers from cited blackboard entries. Your key stays in this tab's memory and is sent only to the endpoint you choose.</p>
+      <label>Provider
+        <select id="llmProvider">
+          <option value="none">None — offline answers</option>
+          <option value="openai">OpenAI-compatible (OpenAI, Irys Long-Context API, OpenRouter, local)</option>
+          <option value="gemini">Google Gemini</option>
+        </select>
+      </label>
+      <label>Base URL <input id="llmBase" placeholder="https://api.openai.com/v1" /></label>
+      <label>Model <input id="llmModel" placeholder="gpt-4o-mini / gemini-2.0-flash" /></label>
+      <label>API key <input id="llmKey" type="password" autocomplete="off" /></label>
+      <menu><button class="btn ghost" value="cancel">Cancel</button><button class="btn primary" id="llmSave" value="ok">Save</button></menu>
+    </form>
+  </dialog>
+
+  <footer class="foot">
+    <p><b>Not legal advice.</b> SocietyLens checks documents against the Maharashtra Co-operative Societies (Amendment) Rules, 2026 (Chapter XI-B, notified 18 June 2026) and flags the Draft Model Bye-laws 2026 as advisory only. Confirm with your Deputy Registrar or an advocate.</p>
+    <p>Blackboard schema compatible with <a href="https://github.com/dl1683/irys-stateful-swarms" target="_blank" rel="noopener">Stateful Swarms · blackboard-mcp</a>. MIT licensed. Sample society is fictional.</p>
+  </footer>
+
+  <div class="toast" id="toast" hidden></div>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

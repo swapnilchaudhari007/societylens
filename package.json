@@ -1,0 +1,15 @@
+{
+  "name": "societylens",
+  "version": "1.0.0",
+  "description": "Stateful-swarm auditor for Maharashtra housing-society documents: cited facts, statutory breaches under the 2026 CHS Rules, contradictions and a draft GBM resolution.",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "societylens": "cli/societylens.mjs" },
+  "scripts": {
+    "test": "node --test tests/engine.test.mjs",
+    "start": "npx --yes serve -l 5173 .",
+    "audit:sample": "node cli/societylens.mjs samples/*.txt"
+  },
+  "engines": { "node": ">=18" },
+  "keywords": ["blackboard", "stateful-swarms", "mcp", "housing-society", "maharashtra", "compliance", "irys"]
+}
